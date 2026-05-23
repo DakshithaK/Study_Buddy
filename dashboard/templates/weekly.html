@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Weekly — Study Buddy{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem">
+  <h1 style="margin:0">Weekly Plan &amp; Review</h1>
+  <a href="/weekly/history" style="font-size:0.85rem;color:var(--muted)">View history →</a>
+</div>
+
+<style>
+  .plan-text { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.8; color: var(--text); font-family: inherit; }
+  .stat-mini { font-size: 0.82rem; color: var(--muted); }
+  .stat-mini strong { color: var(--text); }
+</style>
+
+<div class="grid-2">
+  <!-- Plan -->
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem">
+        <h2 style="color:var(--text)">Next Week's Plan</h2>
+        {% if plan %}<span style="font-size:0.75rem;color:var(--muted)">for week of {{ plan.week_start }}</span>{% endif %}
+      </div>
+      {% if plan %}
+        <pre class="plan-text">{{ plan.plan }}</pre>
+      {% else %}
+        <p style="color:var(--muted);font-size:0.9rem">No plan generated yet. Click below to generate one.</p>
+      {% endif %}
+    </div>
+    <form method="POST" action="/weekly/generate">
+      <input type="hidden" name="action" value="plan" />
+      <button type="submit" class="btn btn-primary" style="width:100%">Generate Next Week's Plan</button>
+    </form>
+  </div>
+
+  <!-- Review -->
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem">
+        <h2 style="color:var(--text)">Last Week's Review</h2>
+        {% if review %}<span style="font-size:0.75rem;color:var(--muted)">week of {{ review.week_start }}</span>{% endif %}
+      </div>
+      {% if review %}
+        {% if review.stats %}
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem">
+          <span class="stat-mini">DSA goals: <strong>{{ review.stats.dsa_done }}/7</strong></span>
+          <span class="stat-mini">SD goals: <strong>{{ review.stats.sd_done }}/7</strong></span>
+          <span class="stat-mini">AI goals: <strong>{{ review.stats.ai_done }}/7</strong></span>
+          <span class="stat-mini">Perfect days: <strong>{{ review.stats.perfect_days }}/7</strong></span>
+          <span class="stat-mini">Problems: <strong>{{ review.stats.total_problems }}</strong></span>
+          <span class="stat-mini">Distraction: <strong>{{ review.stats.distraction_hours }}h</strong></span>
+        </div>
+        {% endif %}
+        <pre class="plan-text">{{ review.review }}</pre>
+      {% else %}
+        <p style="color:var(--muted);font-size:0.9rem">No review yet. Generate one Sunday evening.</p>
+      {% endif %}
+    </div>
+    <form method="POST" action="/weekly/generate">
+      <input type="hidden" name="action" value="review" />
+      <button type="submit" class="btn btn-outline" style="width:100%">Generate This Week's Review</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

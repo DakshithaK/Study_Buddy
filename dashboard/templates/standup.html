@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Standup — Study Buddy{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem">
+  <h1 style="margin:0">Morning Standup</h1>
+  <a href="/standup/history" style="font-size:0.85rem;color:var(--muted)">View history →</a>
+</div>
+
+{% if existing %}
+<div class="card" style="border-color:var(--green)">
+  <div style="color:var(--green);font-weight:600;margin-bottom:0.75rem">Standup completed today</div>
+  <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.2rem">Yesterday</p>
+  <p style="margin-bottom:0.75rem">{{ existing.yesterday or '—' }}</p>
+  <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.2rem">Today's Focus</p>
+  <p style="margin-bottom:0.75rem">{{ existing.today_focus or '—' }}</p>
+  {% if existing.blockers %}
+  <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.2rem">Blockers</p>
+  <p style="margin-bottom:0.75rem">{{ existing.blockers }}</p>
+  {% endif %}
+  {% if existing.intention %}
+  <div style="padding:0.7rem 1rem;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;font-style:italic;margin-top:0.5rem">
+    {{ existing.intention }}
+  </div>
+  {% endif %}
+</div>
+<p style="color:var(--muted);font-size:0.85rem;margin-top:1rem">Want to update it? Fill in the form below.</p>
+{% endif %}
+
+<div class="card">
+  <h2>{% if existing %}Update{% else %}Start{% endif %} Today's Standup</h2>
+  <form method="POST">
+    <label>What did you study yesterday? (DSA / SD / AI)</label>
+    <textarea name="yesterday" rows="2" placeholder="Binary Search trees, Dynamic Programming...">{{ existing.yesterday if existing else '' }}</textarea>
+    <label>What's your focus today? Be specific.</label>
+    <textarea name="today_focus" rows="2" placeholder="Finish 3 LeetCode hards on Graphs, read the Attention paper...">{{ existing.today_focus if existing else '' }}</textarea>
+    <label>Any blockers or things to avoid today?</label>
+    <textarea name="blockers" rows="2" placeholder="Avoid YouTube rabbit holes, no phone before 1pm...">{{ existing.blockers if existing else '' }}</textarea>
+    <button type="submit" class="btn btn-primary">Save Standup</button>
+  </form>
+</div>
+{% endblock %}

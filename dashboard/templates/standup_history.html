@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Standup History — Study Buddy{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem">
+  <h1 style="margin:0">Standup History</h1>
+  <a href="/standup" style="font-size:0.85rem;color:var(--muted)">← Today's standup</a>
+</div>
+
+{% if history %}
+{% set completion_rate = (history | selectattr('completed_at') | list | length / history | length * 100) | int %}
+<div class="card" style="margin-bottom:1.5rem">
+  <div style="display:flex;gap:2rem;align-items:center">
+    <div>
+      <div class="stat-big" style="color:var(--accent)">{{ completion_rate }}%</div>
+      <div class="stat-label">Completion rate (last {{ history|length }} days)</div>
+    </div>
+    <div style="flex:1">
+      <div class="progress-bar-wrap" style="height:10px">
+        <div class="progress-bar" style="width:{{ completion_rate }}%;height:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% for entry in history %}
+<div class="card" style="margin-bottom:0.75rem">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.6rem">
+    <strong style="color:var(--text)">{{ entry.date }}</strong>
+    {% if entry.completed_at %}
+      <span class="badge badge-green">Done</span>
+    {% else %}
+      <span class="badge badge-red">Missed</span>
+    {% endif %}
+  </div>
+  {% if entry.intention %}
+  <div style="padding:0.5rem 0.8rem;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;font-style:italic;font-size:0.88rem;margin-bottom:0.6rem">
+    {{ entry.intention }}
+  </div>
+  {% endif %}
+  <div style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.83rem;color:var(--muted)">
+    {% if entry.today_focus %}<span><strong style="color:var(--text)">Focus:</strong> {{ entry.today_focus }}</span>{% endif %}
+    {% if entry.yesterday %}<span><strong style="color:var(--text)">Yesterday:</strong> {{ entry.yesterday }}</span>{% endif %}
+    {% if entry.blockers %}<span><strong style="color:var(--text)">Blockers:</strong> {{ entry.blockers }}</span>{% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card" style="color:var(--muted);text-align:center;padding:2.5rem">
+  No standup history yet. The morning standup popup runs at 9 AM daily,<br>
+  or you can fill it in manually from the <a href="/standup" style="color:var(--accent)">Standup page</a>.
+</div>
+{% endif %}
+{% endblock %}

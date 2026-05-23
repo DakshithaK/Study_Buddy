@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Streaks — Study Buddy{% endblock %}
+{% block content %}
+<h1>Streak Calendar</h1>
+<p style="color:var(--muted);margin-bottom:1.5rem;font-size:0.9rem">Last 30 days — purple = done, grey = missed</p>
+
+{% for track, label in [('dsa','DSA'), ('sysdesign','System Design'), ('ai','AI / ML')] %}
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
+    <h2>{{ label }}</h2>
+    <div>
+      <span class="badge badge-purple">{{ streaks[track] }}-day streak</span>
+    </div>
+  </div>
+  <div class="heatmap-row">
+    {% for day in streaks.history %}
+      <div class="heatmap-cell {% if day[track] %}done{% endif %}" title="{{ day.date }}"></div>
+    {% endfor %}
+    {% for _ in range(30 - streaks.history|length) %}
+      <div class="heatmap-cell"></div>
+    {% endfor %}
+  </div>
+  <div style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem">
+    {{ streaks.history | selectattr(track) | list | length }} / {{ streaks.history|length }} days active
+  </div>
+</div>
+{% endfor %}
+
+<!-- Overall -->
+{% set perfect_days = streaks.history | selectattr('dsa') | selectattr('sysdesign') | selectattr('ai') | list | length %}
+<div class="card" style="text-align:center">
+  <div class="stat-big" style="color:var(--yellow)">{{ perfect_days }}</div>
+  <div class="stat-label">Perfect days (all 3 tracks) in last 30 days</div>
+</div>
+{% endblock %}

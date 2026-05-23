@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Log Progress — Study Buddy{% endblock %}
+{% block content %}
+<h1>Log Progress</h1>
+
+<div class="tabs">
+  <a class="tab active" href="#dsa" onclick="showTab('dsa',this)">DSA</a>
+  <a class="tab" href="#sysdesign" onclick="showTab('sysdesign',this)">System Design</a>
+  <a class="tab" href="#ai" onclick="showTab('ai',this)">AI / ML</a>
+</div>
+
+<!-- DSA Form -->
+<div id="tab-dsa" class="card">
+  <h2>Log DSA Progress</h2>
+  <form method="POST">
+    <input type="hidden" name="track" value="dsa" />
+    <label>Problems solved today</label>
+    <input type="number" name="problems_solved" min="0" max="50" value="1" />
+    <label>Topic tags (free text, e.g. "DP, Graphs")</label>
+    <input type="text" name="topics" placeholder="Two Sum, Binary Search..." />
+    <label>Topics studied today (select all that apply)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem">
+      {% for t in topics.dsa %}
+      <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.82rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.3rem 0.6rem">
+        <input type="checkbox" name="topic_tags" value="{{ t }}" style="width:auto;margin:0" /> {{ t }}
+      </label>
+      {% endfor %}
+    </div>
+    <label>Notes</label>
+    <textarea name="notes" rows="3" placeholder="Anything you want to remember..."></textarea>
+    <button type="submit" class="btn btn-primary">Save DSA Progress</button>
+  </form>
+</div>
+
+<!-- SysDesign Form -->
+<div id="tab-sysdesign" class="card" style="display:none">
+  <h2>Log System Design Progress</h2>
+  <form method="POST">
+    <input type="hidden" name="track" value="sysdesign" />
+    <label>Topic covered</label>
+    <input type="text" name="topics_covered" placeholder="URL Shortener, Rate Limiter..." />
+    <label>Topics studied today (select all that apply)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem">
+      {% for t in topics.sysdesign %}
+      <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.82rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.3rem 0.6rem">
+        <input type="checkbox" name="topic_tags" value="{{ t }}" style="width:auto;margin:0" /> {{ t }}
+      </label>
+      {% endfor %}
+    </div>
+    <label>Case studies / resources</label>
+    <input type="text" name="case_studies" placeholder="ByteByteGo chapter 3..." />
+    <label>Notes</label>
+    <textarea name="notes" rows="3" placeholder="Key takeaways..."></textarea>
+    <button type="submit" class="btn btn-primary">Save System Design Progress</button>
+  </form>
+</div>
+
+<!-- AI Form -->
+<div id="tab-ai" class="card" style="display:none">
+  <h2>Log AI / ML Progress</h2>
+  <form method="POST">
+    <input type="hidden" name="track" value="ai" />
+    <label>Papers read</label>
+    <input type="number" name="papers_read" min="0" max="20" value="0" />
+    <label>Topics studied today (select all that apply)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem">
+      {% for t in topics.ai %}
+      <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.82rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.3rem 0.6rem">
+        <input type="checkbox" name="topic_tags" value="{{ t }}" style="width:auto;margin:0" /> {{ t }}
+      </label>
+      {% endfor %}
+    </div>
+    <label>Projects worked on</label>
+    <input type="text" name="projects_worked_on" placeholder="Fine-tuned BERT, built RAG pipeline..." />
+    <label>Course progress</label>
+    <input type="text" name="courses_progress" placeholder="Fast.ai lesson 4, Karpathy lecture 2..." />
+    <label>Notes</label>
+    <textarea name="notes" rows="3" placeholder="Key insights..."></textarea>
+    <button type="submit" class="btn btn-primary">Save AI Progress</button>
+  </form>
+</div>
+
+<script>
+  function showTab(name, el) {
+    ['dsa','sysdesign','ai'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+    });
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    return false;
+  }
+</script>
+{% endblock %}

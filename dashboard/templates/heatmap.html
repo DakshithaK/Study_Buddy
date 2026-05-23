@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Topic Heatmap — Study Buddy{% endblock %}
+{% block content %}
+<h1>Topic Coverage Heatmap</h1>
+
+<style>
+  .heatmap-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .topic-cell {
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.1s;
+    position: relative;
+  }
+  .topic-cell:hover { transform: scale(1.04); }
+  .topic-cell.never { border-color: var(--accent2); }
+  .topic-cell.once { background: #1a3a2a; color: #4ade80; }
+  .topic-cell.few { background: #1d4a2e; color: #4ade80; }
+  .topic-cell.many { background: #16a34a; color: #fff; }
+  .topic-cell.zero { background: var(--bg); color: var(--muted); border-color: var(--accent2); }
+  .track-section { margin-bottom: 2rem; }
+  .coverage-bar-wrap { background: var(--border); border-radius: 99px; height: 6px; margin: 0.4rem 0 0.8rem; max-width: 300px; }
+  .coverage-bar { height: 6px; border-radius: 99px; background: var(--green); }
+  .legend { display:flex;gap:1rem;font-size:0.78rem;color:var(--muted);margin-bottom:1rem;flex-wrap:wrap }
+  .legend-dot { width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:middle }
+</style>
+
+<div class="legend">
+  <span><span class="legend-dot" style="background:var(--bg);border:2px solid var(--accent2)"></span>Never touched</span>
+  <span><span class="legend-dot" style="background:#1a3a2a"></span>Studied once</span>
+  <span><span class="legend-dot" style="background:#1d4a2e"></span>2–4 times</span>
+  <span><span class="legend-dot" style="background:#16a34a"></span>5+ times</span>
+</div>
+
+{% for track, data in coverage.items() %}
+<div class="track-section card">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem">
+    <h2 style="color:var(--text);font-size:1rem;margin:0">
+      {% if track == 'dsa' %}DSA ({{ data.topics|length }} topics)
+      {% elif track == 'sysdesign' %}System Design ({{ data.topics|length }} topics)
+      {% else %}AI / ML ({{ data.topics|length }} topics){% endif %}
+    </h2>
+    <span style="font-size:0.82rem;color:var(--muted)">
+      {{ data.score }}% covered &nbsp;·&nbsp;
+      {{ data.topics|length - data.never_touched|length }}/{{ data.topics|length }} topics touched
+    </span>
+  </div>
+  <div class="coverage-bar-wrap">
+    <div class="coverage-bar" style="width:{{ data.score }}%"></div>
+  </div>
+  {% if data.never_touched %}
+  <p style="font-size:0.8rem;color:var(--accent2);margin-bottom:0.75rem">
+    Never touched: {{ data.never_touched | join(', ') }}
+  </p>
+  {% endif %}
+  <div class="heatmap-grid">
+    {% for topic in data.topics %}
+    {% set count = data.coverage[topic] %}
+    {% if count == 0 %}
+      {% set cls = 'zero' %}
+    {% elif count == 1 %}
+      {% set cls = 'once' %}
+    {% elif count <= 4 %}
+      {% set cls = 'few' %}
+    {% else %}
+      {% set cls = 'many' %}
+    {% endif %}
+    <div class="topic-cell {{ cls }}{% if count == 0 %} never{% endif %}"
+         title="{{ topic }}: {{ count }} session(s)"
+         onclick="showTopicDetail('{{ track }}', '{{ topic }}')">
+      {{ topic }}
+      {% if count > 0 %}<span style="opacity:0.6;font-size:0.7rem"> ×{{ count }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<div id="topic-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;align-items:center;justify-content:center">
+  <div class="card" style="max-width:400px;width:90%;position:relative">
+    <button onclick="document.getElementById('topic-modal').style.display='none'"
+      style="position:absolute;top:0.75rem;right:0.75rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+function showTopicDetail(track, topic) {
+  fetch(`/heatmap/topic/${track}/${encodeURIComponent(topic)}`)
+    .then(r => r.json())
+    .then(d => {
+      const dates = d.dates.length ? d.dates.map(dt => `<li>${dt}</li>`).join('') : '<li style="color:var(--muted)">No sessions logged yet</li>';
+      document.getElementById('modal-content').innerHTML =
+        `<h2 style="margin-bottom:0.5rem">${d.topic}</h2>
+         <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.75rem">${d.count} session(s) logged</p>
+         <ul style="list-style:none;font-size:0.85rem;line-height:1.8">${dates}</ul>`;
+      document.getElementById('topic-modal').style.display = 'flex';
+    });
+}
+</script>
+{% endblock %}

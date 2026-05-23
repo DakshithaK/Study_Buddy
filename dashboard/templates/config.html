@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Config — Study Buddy{% endblock %}
+{% block content %}
+<h1>Configuration</h1>
+<p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem">
+  Settings are applied for the current session. Persist them by editing <code>config/settings.py</code>.
+</p>
+
+<form method="POST">
+  <div class="card">
+    <h2>Daily Goals</h2>
+    <div class="grid-3">
+      <div>
+        <label>DSA problems / day</label>
+        <input type="number" name="dsa_goal" value="{{ cfg.DAILY_DSA_GOAL }}" min="1" max="20" />
+      </div>
+      <div>
+        <label>System Design topics / day</label>
+        <input type="number" name="sd_goal" value="{{ cfg.DAILY_SYSDESIGN_GOAL }}" min="1" max="10" />
+      </div>
+      <div>
+        <label>AI tasks / day</label>
+        <input type="number" name="ai_goal" value="{{ cfg.DAILY_AI_GOAL }}" min="1" max="10" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nudge Settings</h2>
+    <label>Nudge after how many distraction minutes?</label>
+    <input type="number" name="nudge_after" value="{{ cfg.NUDGE_AFTER_MINS }}" min="1" max="60" style="max-width:200px" />
+  </div>
+
+  <div class="card">
+    <h2>Ollama Model</h2>
+    <label>Model name (must be pulled via <code>ollama pull</code>)</label>
+    <input type="text" name="ollama_model" value="{{ cfg.OLLAMA_MODEL }}" style="max-width:300px" />
+  </div>
+
+  <div class="card">
+    <h2>Distraction Apps</h2>
+    <label>Comma-separated keywords (lowercase)</label>
+    <textarea name="distraction_apps" rows="3">{{ cfg.DISTRACTION_APPS | join(', ') }}</textarea>
+  </div>
+
+  <div class="card">
+    <h2>GitHub Auto-Sync</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.75rem">
+      Syncs every 2 hours. Detects NeetCode/DSA commits and AI/ML repo pushes automatically.
+    </p>
+    <label>GitHub username</label>
+    <input type="text" name="github_username" value="{{ cfg.GITHUB_USERNAME }}" placeholder="your_github_handle" style="max-width:300px" />
+    <label>Personal access token (optional, needed for private repos)</label>
+    <input type="password" name="github_token" value="{{ cfg.GITHUB_TOKEN }}" placeholder="ghp_..." style="max-width:400px" />
+    <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;margin-bottom:1rem">
+      <input type="checkbox" name="auto_sync_enabled" style="width:auto" {% if cfg.AUTO_SYNC_ENABLED %}checked{% endif %} />
+      Enable automatic background sync every 2 hours
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save Settings</button>
+</form>
+{% endblock %}

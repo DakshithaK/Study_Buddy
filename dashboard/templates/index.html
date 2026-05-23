@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Today — Study Buddy{% endblock %}
+{% block content %}
+<h1>Today's Dashboard</h1>
+
+{% if not has_github %}
+<div class="card" style="border-color:#facc15;display:flex;justify-content:space-between;align-items:center">
+  <span style="color:var(--yellow);font-size:0.9rem">Connect GitHub to enable auto-sync (NeetCode commits, AI projects)</span>
+  <a href="/config" class="btn btn-outline" style="font-size:0.8rem;padding:0.3rem 0.8rem">Configure →</a>
+</div>
+{% endif %}
+
+<!-- Readiness Score -->
+{% if readiness %}
+<div class="card" style="text-align:center;border-color:{% if readiness.total >= 71 %}var(--green){% elif readiness.total >= 51 %}var(--accent){% elif readiness.total >= 31 %}var(--yellow){% else %}var(--accent2){% endif %}">
+  <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:.05em">Interview Readiness</div>
+  <div style="font-size:3rem;font-weight:800;color:{% if readiness.total >= 71 %}var(--green){% elif readiness.total >= 51 %}var(--accent){% elif readiness.total >= 31 %}var(--yellow){% else %}var(--accent2){% endif %}">{{ readiness.total }}</div>
+  <div style="font-size:1rem;color:var(--text);margin-top:0.2rem">{{ readiness.label }}</div>
+  <a href="/readiness" style="font-size:0.8rem;color:var(--muted);margin-top:0.6rem;display:inline-block">See breakdown →</a>
+</div>
+{% endif %}
+
+<!-- Standup Card -->
+{% if standup %}
+<details class="card" style="margin-bottom:1.25rem">
+  <summary style="cursor:pointer;font-weight:600;color:var(--accent)">Today's Standup <span style="color:var(--muted);font-size:0.8rem">({{ standup.completed_at[:10] if standup.completed_at else '' }})</span></summary>
+  <div style="margin-top:1rem;font-size:0.88rem;line-height:1.6">
+    <p style="color:var(--muted);margin-bottom:0.2rem">Yesterday</p>
+    <p style="margin-bottom:0.75rem">{{ standup.yesterday or '—' }}</p>
+    <p style="color:var(--muted);margin-bottom:0.2rem">Today's Focus</p>
+    <p style="margin-bottom:0.75rem">{{ standup.today_focus or '—' }}</p>
+    {% if standup.blockers %}
+    <p style="color:var(--muted);margin-bottom:0.2rem">Blockers</p>
+    <p style="margin-bottom:0.75rem">{{ standup.blockers }}</p>
+    {% endif %}
+    {% if standup.intention %}
+    <div style="padding:0.6rem 0.9rem;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;font-style:italic">
+      {{ standup.intention }}
+    </div>
+    {% endif %}
+  </div>
+</details>
+{% else %}
+<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+  <span style="color:var(--muted);font-size:0.9rem">Morning standup not done yet</span>
+  <a href="/standup" class="btn btn-primary" style="font-size:0.85rem">Start Standup →</a>
+</div>
+{% endif %}
+
+<div class="grid-3">
+  <!-- DSA Card -->
+  <div class="card">
+    <h2>DSA</h2>
+    <div class="stat-big">{{ stats.dsa.problems_solved }}<span style="font-size:1rem;color:var(--muted)">/{{ goals.dsa }}</span></div>
+    <div class="stat-label">Problems solved</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: {{ [[(stats.dsa.problems_solved / goals.dsa * 100)|int, 0]|max, 100]|min }}%"></div>
+    </div>
+    {% if stats.dsa.problems_solved >= goals.dsa %}
+      <span class="badge badge-green" style="margin-top:0.6rem">Goal met</span>
+    {% else %}
+      <span class="badge badge-red" style="margin-top:0.6rem">{{ goals.dsa - stats.dsa.problems_solved }} to go</span>
+    {% endif %}
+    {% if stats.dsa.topics %}
+      <p style="margin-top:0.6rem;font-size:0.82rem;color:var(--muted)">{{ stats.dsa.topics }}</p>
+    {% endif %}
+    <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--muted)">Streak: <strong style="color:var(--accent)">{{ streaks.dsa }}d</strong></div>
+  </div>
+
+  <!-- System Design Card -->
+  <div class="card">
+    <h2>System Design</h2>
+    <div class="stat-big">{{ '1' if stats.sysdesign.topics_covered else '0' }}<span style="font-size:1rem;color:var(--muted)">/{{ goals.sysdesign }}</span></div>
+    <div class="stat-label">Topics covered</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: {{ '100' if stats.sysdesign.topics_covered else '0' }}%"></div>
+    </div>
+    {% if stats.sysdesign.topics_covered %}
+      <span class="badge badge-green" style="margin-top:0.6rem">Goal met</span>
+      <p style="margin-top:0.4rem;font-size:0.82rem;color:var(--muted)">{{ stats.sysdesign.topics_covered }}</p>
+    {% else %}
+      <span class="badge badge-red" style="margin-top:0.6rem">Not started</span>
+    {% endif %}
+    <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--muted)">Streak: <strong style="color:var(--accent)">{{ streaks.sysdesign }}d</strong></div>
+  </div>
+
+  <!-- AI/ML Card -->
+  <div class="card">
+    <h2>AI / ML</h2>
+    <div class="stat-big">{{ stats.ai.papers_read }}<span style="font-size:1rem;color:var(--muted)">/{{ goals.ai }}</span></div>
+    <div class="stat-label">Papers read</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: {{ [[(stats.ai.papers_read / goals.ai * 100)|int, 0]|max, 100]|min }}%"></div>
+    </div>
+    {% if stats.ai.papers_read >= goals.ai or stats.ai.courses %}
+      <span class="badge badge-green" style="margin-top:0.6rem">Goal met</span>
+    {% else %}
+      <span class="badge badge-red" style="margin-top:0.6rem">Not started</span>
+    {% endif %}
+    {% if stats.ai.courses %}
+      <p style="margin-top:0.4rem;font-size:0.82rem;color:var(--muted)">{{ stats.ai.courses }}</p>
+    {% endif %}
+    <div style="margin-top:0.75rem;font-size:0.82rem;color:var(--muted)">Streak: <strong style="color:var(--accent)">{{ streaks.ai }}d</strong></div>
+  </div>
+</div>
+
+<!-- Activity Summary -->
+<div class="grid-2">
+  <div class="card">
+    <h2>Focus Time</h2>
+    <div class="stat-big" style="color:var(--green)">{{ stats.productive_mins|int }}m</div>
+    <div class="stat-label">Productive minutes today</div>
+  </div>
+  <div class="card">
+    <h2>Distraction Time</h2>
+    <div class="stat-big" style="color:var(--accent2)">{{ stats.distraction_mins|int }}m</div>
+    <div class="stat-label">Minutes wasted today</div>
+  </div>
+</div>
+
+<!-- Perfect Day Badge -->
+{% set dsa_ok = stats.dsa.problems_solved >= goals.dsa %}
+{% set sd_ok = stats.sysdesign.topics_covered %}
+{% set ai_ok = stats.ai.papers_read >= goals.ai or stats.ai.courses %}
+{% if dsa_ok and sd_ok and ai_ok %}
+<div class="card" style="border-color:var(--accent);text-align:center">
+  <div style="font-size:1.4rem;font-weight:700;color:var(--accent)">Perfect Day</div>
+  <div style="color:var(--muted);font-size:0.9rem;margin-top:0.3rem">All 3 tracks done. You earned it.</div>
+</div>
+{% endif %}
+
+<!-- Sync status -->
+{% if sync_status %}
+<div style="font-size:0.78rem;color:var(--muted);text-align:right;margin-top:0.5rem">
+  {% for source, info in sync_status.items() %}
+    {{ source }}: synced {{ info.synced_at[:16].replace('T',' ') }}
+    {% if not loop.last %} &nbsp;|&nbsp; {% endif %}
+  {% endfor %}
+  <form method="POST" action="/sync" style="display:inline;margin-left:0.8rem">
+    <input type="hidden" name="source" value="all" />
+    <button class="btn btn-outline" style="font-size:0.75rem;padding:0.2rem 0.6rem">Sync now</button>
+  </form>
+</div>
+{% endif %}
+
+<div style="margin-top:1rem;text-align:right">
+  <a href="/log" class="btn btn-primary">Log Progress</a>
+</div>
+{% endblock %}

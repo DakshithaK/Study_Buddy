@@ -1,0 +1,12 @@
+flask>=3.0.0
+apscheduler>=3.10.0
+psutil>=5.9.0
+plyer>=2.1.0
+requests>=2.31.0
+# macOS only (install manually if needed):
+# pyobjc-framework-Cocoa
+# Windows only:
+# pygetwindow
+# win10toast
+# Optional — cleaner GitHub API access:
+# PyGithub

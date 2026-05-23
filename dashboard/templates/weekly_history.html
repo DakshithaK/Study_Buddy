@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Weekly History — Study Buddy{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem">
+  <h1 style="margin:0">Weekly Review History</h1>
+  <a href="/weekly" style="font-size:0.85rem;color:var(--muted)">← Back to weekly</a>
+</div>
+
+{% if reviews %}
+  {% for r in reviews %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem">
+      <h2 style="color:var(--text);margin:0">Week of {{ r.week_start }}</h2>
+      <span style="font-size:0.75rem;color:var(--muted)">{{ r.generated_at[:10] if r.generated_at else '' }}</span>
+    </div>
+    {% if r.stats %}
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;font-size:0.82rem;color:var(--muted)">
+      <span>DSA <strong style="color:var(--text)">{{ r.stats.dsa_done }}/7</strong></span>
+      <span>SD <strong style="color:var(--text)">{{ r.stats.sd_done }}/7</strong></span>
+      <span>AI <strong style="color:var(--text)">{{ r.stats.ai_done }}/7</strong></span>
+      <span>Problems <strong style="color:var(--text)">{{ r.stats.total_problems }}</strong></span>
+      <span>Perfect days <strong style="color:var(--text)">{{ r.stats.perfect_days }}/7</strong></span>
+    </div>
+    {% endif %}
+    <pre style="white-space:pre-wrap;font-size:0.88rem;line-height:1.7;color:var(--text);font-family:inherit">{{ r.review }}</pre>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card" style="color:var(--muted);text-align:center;padding:2.5rem">
+    No weekly reviews yet. They're generated automatically every Sunday at 9 PM,<br>
+    or you can trigger one manually from the <a href="/weekly" style="color:var(--accent)">Weekly page</a>.
+  </div>
+{% endif %}
+{% endblock %}

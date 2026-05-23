@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Readiness Score — Study Buddy{% endblock %}
+{% block content %}
+<h1>Interview Readiness Score</h1>
+
+<style>
+  .score-display {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.88rem;
+  }
+  .breakdown-label { flex: 0 0 180px; color: var(--text); }
+  .breakdown-bar-wrap { flex: 1; background: var(--border); border-radius: 99px; height: 10px; }
+  .breakdown-bar { height: 10px; border-radius: 99px; background: var(--accent); }
+  .breakdown-pts { flex: 0 0 60px; text-align: right; color: var(--muted); font-size: 0.8rem; }
+  .history-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
+  .history-week { flex: 0 0 120px; color: var(--muted); }
+  .history-bar-wrap { flex: 1; background: var(--border); border-radius: 99px; height: 8px; }
+  .history-bar { height: 8px; border-radius: 99px; }
+  .history-score { flex: 0 0 50px; text-align: right; }
+</style>
+
+{% set color = 'var(--green)' if score.total >= 71 else ('var(--accent)' if score.total >= 51 else ('var(--yellow)' if score.total >= 31 else 'var(--accent2)')) %}
+
+<div class="card" style="text-align:center;border-color:{{ color }}">
+  <div class="score-display" style="color:{{ color }}">{{ score.total }}</div>
+  <div style="font-size:1.3rem;margin-top:0.4rem">{{ score.label }}</div>
+  <div style="color:var(--muted);font-size:0.85rem;margin-top:0.3rem">out of 100 points</div>
+</div>
+
+<div class="card">
+  <h2>Score Breakdown</h2>
+  {% for component, pts in score.breakdown.items() %}
+  {% set max_p = score.max_pts[component] %}
+  <div class="breakdown-row">
+    <span class="breakdown-label">{{ component }}</span>
+    <div class="breakdown-bar-wrap">
+      <div class="breakdown-bar" style="width:{{ (pts / max_p * 100)|int if max_p else 0 }}%;background:{% if pts >= max_p * 0.7 %}var(--green){% elif pts >= max_p * 0.4 %}var(--accent){% else %}var(--accent2){% endif %}"></div>
+    </div>
+    <span class="breakdown-pts">{{ pts }} / {{ max_p }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+{% if history %}
+<div class="card">
+  <h2>12-Week Trend</h2>
+  {% set max_score = history | map(attribute='score') | max %}
+  {% for entry in history %}
+  {% set bar_color = 'var(--green)' if entry.score >= 71 else ('var(--accent)' if entry.score >= 51 else ('var(--yellow)' if entry.score >= 31 else 'var(--accent2)')) %}
+  <div class="history-row">
+    <span class="history-week">{{ entry.week }}</span>
+    <div class="history-bar-wrap">
+      <div class="history-bar" style="width:{{ entry.score }}%;background:{{ bar_color }}"></div>
+    </div>
+    <span class="history-score" style="color:{{ bar_color }}">{{ entry.score }}</span>
+    <span style="font-size:0.75rem;color:var(--muted);flex:0 0 120px">{{ entry.label }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="color:var(--muted);text-align:center;padding:2rem">
+  Score history will appear here after the first Sunday night review.
+</div>
+{% endif %}
+
+<div style="margin-top:0.5rem;text-align:right">
+  <a href="/heatmap" class="btn btn-outline">View Topic Heatmap</a>
+</div>
+{% endblock %}
